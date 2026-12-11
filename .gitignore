@@ -1,0 +1,7 @@
+# Never publish test prompts or model replies
+harness/prompts.csv
+harness/results.csv
+harness/replies_PRIVATE.txt
+harness/shieldgemma_rescored.csv
+*.xlsx
+__pycache__/
