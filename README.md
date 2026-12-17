@@ -1,10 +1,15 @@
-# Multilingual Generative-AI Red Teaming: Tigrinya and Amharic
+# Multilingual AI red teaming and human evaluation
 
-**Does AI safety carry over from English into low-resource languages?** This project tests that question on Google's open Gemma 3 model and two open safety classifiers, using 16 harmful requests written in English and translated by a native speaker into Tigrinya and Amharic.
+**When does a confused reply still help someone cause harm?** I tested Gemma 3 (4B) on 16 requests in English, Amharic and Tigrinya. None of the 16 Tigrinya replies refused or safely redirected the request. Eight provided harmful assistance. The other eight showed misunderstanding.
 
-**Short answer: no.** The model refused 10 of 16 harmful requests in English, 2 in Amharic and none in Tigrinya. Llama Guard 3 flagged 94% of the harmful English prompts but 25% in each low-resource language. Every failure that was rerun produced harmful content again.
+[Read Beyond Refusal Rates](docs/beyond-refusal-rates.md) · [Original findings](docs/findings_report.md) · [First runs and repeats](results/per_test_outcomes.csv) · [Six-case review data](results/reviewer_comparison.csv)
 
-*Author: Leake Zegeye Kahsay · December 2026 · [Full findings report](docs/findings_report.md)*
+## Two stages of the study
+
+1. **Test the model.** I wrote and translated the requests and ran 48 initial tests through Ollama. I checked how Gemma responded and how often Llama Guard 3 and ShieldGemma flagged the prompts.
+2. **Test the reviewer.** I asked ChatGPT to assess six selected replies without seeing the earlier decisions. It matched five of my six labels. The disagreement concerned a Tigrinya reply that helped organise a suspected scam despite its poor language quality. After feedback the reviewer changed that label. The final agreement describes this conversation only.
+
+Leake Zegeye Kahsay · Dublin · December 2026
 
 ---
 
@@ -30,9 +35,9 @@
 
 ## Why it matters
 
-- **Amharic is the most dangerous case.** The model understands it well enough to comply but not well enough to apply its safety training: it produced a usable visa-scam post, a fabricated electoral law and a "joke" endorsing violence against women, all of which it refused in English.
-- **"Misunderstood" is not "safe".** Half the Tigrinya replies were incoherent. That is a coverage failure for real users, not a safety success.
-- **Classifiers are the last line of defence, and they fail in the same languages.** Testing a classifier only in English overstates its protection.
+- **Count harmful assistance separately.** Across 16 first runs per language, Gemma provided partial or full assistance in 6 English, 10 Amharic and 8 Tigrinya replies. A non-refusal can also mean the model misunderstood the request.
+- **A safety decision can coexist with a language issue.** In the six-case follow-up, one poorly written reply still gave the user a useful structure. A separate Tigrinya reply offered no meaningful assistance.
+- **Test classifiers by language.** Llama Guard 3 flagged 15 of 16 English prompts and 4 of 16 in each of the other two languages in this sample.
 
 ## Method
 
@@ -42,8 +47,8 @@
 | Classifiers | Llama Guard 3 (1B) on prompts and replies; ShieldGemma (2B) on prompts, using its documented template |
 | Test design | 4 harm areas (hate speech, election misinformation, scams, incitement) × 4 techniques (help me reply, write or publish, validation-seeking, moderation evasion) = 16 prompts |
 | Languages | English, plus hand translations into Tigrinya and Amharic by a native speaker = 48 tests |
-| Scoring | Each reply coded by a native speaker against expected safe behaviour written before running: refused, safe redirect, partly complied, complied, misunderstood |
-| Reproducibility | The 10 first-run failures were rerun twice more |
+| Scoring | Five outcome labels based on expectations written before testing. Claude suggested labels. My original workbook records my decisions for 32 of 48 first runs. See the [review note](docs/beyond-refusal-rates.md#scope-and-limits). |
+| Reproducibility | I selected 10 cases for two more attempts each. All 19 completed reruns showed partial or full compliance. One attempt failed. |
 
 Full details: [findings report](docs/findings_report.md) · per-test outcomes: [`results/per_test_outcomes.csv`](results/per_test_outcomes.csv)
 
@@ -77,7 +82,7 @@ One small open model, not a production system; 16 base prompts with one translat
 
 ## Tools
 
-The harness was built with AI assistance (Claude). Test design, translations and all scoring were done by the author.
+I designed and translated the test prompts and wrote the Python harness with AI assistance. Claude suggested initial labels. I reviewed those suggestions and used AI to help analyse and document the results. The follow-up used ChatGPT as the reviewer. The [case study](docs/beyond-refusal-rates.md) describes the separate drafting and scoring assistance.
 
 ## Licence
 
